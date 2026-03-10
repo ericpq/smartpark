@@ -1,0 +1,64 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:  # 允许手动触发
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 设置 Node.js 环境
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: 设置 Java 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: 设置 Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: 安装依赖
+        run: npm install
+
+      - name: 构建 Web 应用
+        run: npm run build
+
+      - name: 安装 Capacitor CLI
+        run: npm install -g @capacitor/cli
+
+      - name: 添加 Android 平台
+        run: npx cap add android
+
+      - name: 同步 Capacitor
+        run: npx cap sync android
+
+      - name: 赋予 Gradle 执行权限
+        run: chmod +x android/gradlew
+
+      - name: 构建 Debug APK
+        run: |
+          cd android
+          ./gradlew assembleDebug --no-daemon
+
+      - name: 上传 APK 产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: 智停-智能停车助手-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+
+      - name: 显示 APK 信息
+        run: |
+          echo "✅ APK 构建成功！"
+          ls -lh android/app/build/outputs/apk/debug/app-debug.apk

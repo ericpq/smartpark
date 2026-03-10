@@ -1,0 +1,7 @@
+{
+  "name": "智停 - 智能停车助手",
+  "description": "一款高级停车计时器，支持免费时长设置、自动计费及停车位置拍照记录。",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
